@@ -225,5 +225,14 @@ fetch("products.json")
  document.getElementById("product-list").textContent="به‌زودی محصولات جدید اضافه می‌شوند.";
 });
 </script>
+  <script>
+document.querySelectorAll('button').forEach(button => {
+  if (button.textContent.includes('ثبت سفارش')) {
+    button.onclick = function() {
+      window.open('https://forms.gle/VhNc4RiAjaba7eZ9A', '_blank');
+    };
+  }
+});
+</script>
 </body>
 </html>
