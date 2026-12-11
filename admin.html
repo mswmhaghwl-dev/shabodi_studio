@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدیریت Shahbodi Studio</title>
+<style>
+body{margin:0;font-family:Tahoma;background:#f5f1e8;color:#244b3e}
+header{background:#174f40;color:white;padding:20px}
+main{padding:20px;max-width:700px;margin:auto}
+.card{background:white;padding:20px;border-radius:14px;margin:15px 0}
+input,select,button{box-sizing:border-box;width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px}
+button{background:#174f40;color:white;cursor:pointer}
+.product{border-bottom:1px solid #ddd;padding:12px}
+</style>
+</head>
+<body>
+<header>
+<h2>Shahbodi Studio</h2>
+<p>داشبورد مدیریت</p>
+</header>
+<main>
+<div class="card">
+<h3>افزودن محصول جدید</h3>
+<input id="name" placeholder="نام محصول">
+<select id="category">
+<option>طراحی لوگو</option>
+<option>طراحی بنر</option>
+<option>چاپ و برچسب</option>
+</select>
+<input id="price" type="number" placeholder="قیمت به تومان">
+<button onclick="addProduct()">ثبت محصول</button>
+</div>
+<div class="card">
+<h3>محصولات ثبت‌شده</h3>
+<div id="products">هنوز محصولی ثبت نشده است.</div>
+</div>
+</main>
+<script>
+function addProduct(){
+let products = JSON.parse(localStorage.getItem('products') || '[]'); </script>
+
+function showProducts(){
+  let area = document.getElementById('products');
+  area.innerHTML = '';
+
+  if(products.length === 0){
+    area.textContent = 'هنوز محصولی ثبت نشده است.';
+    return;
+  }
+
+  products.forEach(function(p){
+    let item = document.createElement('div');
+    item.className = 'product';
+    item.textContent = p.name + ' | ' + p.category + ' | ' +
+      Number(p.price).toLocaleString('fa-IR') + ' تومان';
+    area.appendChild(item);
+  });
+}
+
+function addProduct(){
+  let name = document.getElementById('name').value.trim();
+  let category = document.getElementById('category').value;
+  let price = document.getElementById('price').value;
+
+  if(!name || !price){
+    alert('نام و قیمت را وارد کن');
+    return;
+  }
+
+  products.push({name, category, price});
+  localStorage.setItem('products', JSON.stringify(products));
+
+  document.getElementById('name').value = '';
+  document.getElementById('price').value = '';
+
+  showProducts();
+}
+
+showProducts();
+</script>
+</body>
+</html>
