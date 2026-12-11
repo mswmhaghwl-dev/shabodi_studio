@@ -1,86 +1,120 @@
-products.splice(index,1);
-      try {
-        localStorage.setItem("shahbodiProducts",JSON.stringify(products));
-        showProducts();
-        showMessage("محصول حذف شد.");
-      } catch(error) {
-        showMessage("ذخیره تغییرات انجام نشد.");
-      }
-    };
-
-    item.appendChild(info);
-    item.appendChild(remove);
-    productsArea.appendChild(item);
-  });
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shahbodi Studio | مدیریت</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f4eb;color:#263d35;font-family:Tahoma,Arial}
+header{background:#174c3d;color:white;text-align:center;padding:25px}
+header h1{color:#e4c477}
+main{max-width:850px;margin:25px auto;padding:15px}
+.card{background:white;border:1px solid #e8dfc9;border-radius:15px;padding:20px;margin-bottom:18px}
+h2{color:#174c3d;font-size:18px}
+label{display:block;margin:14px 0 7px}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font:inherit}
+button{border:0;border-radius:8px;padding:12px 18px;background:#174c3d;color:white;font:inherit;margin-top:15px}
+.product{padding:12px;border-bottom:1px solid #ddd;display:flex;gap:12px;align-items:center}
+.product img{width:75px;height:75px;object-fit:cover}
+.delete{background:#a33}
+</style>
+</head>
+<body>
+<header>
+<h1>Shahbodi Studio</h1>
+<p>داشبورد مدیریت</p>
+</header>
+<main>
+<section class="card">
+<h2>ثبت محصول جدید</h2>
+<label>نام محصول</label>
+<input id="name" placeholder="نام محصول">
+<label>دسته‌بندی</label>
+<select id="category">
+<option>طراحی لوگو</option>
+<option>طراحی بنر</option>
+<option>چاپ و برچسب</option>
+<option>سایر خدمات</option>
+</select>
+<label>قیمت (تومان)</label>
+<input id="price" type="number" placeholder="قیمت">
+<label>تصویر محصول</label>
+<input id="photo" type="file" accept="image/*">
+<button type="button" onclick="addProduct()">ثبت محصول</button>
+<p id="message"></p>
+</section>
+<section class="card">
+<h2>فهرست محصولات</h2>
+<div id="products">هنوز محصولی ثبت نشده است.</div>
+</section>
+<section class="card">
+<h2>سفارش‌ها</h2>
+<p>برای دریافت سفارش واقعی، باید سایت به سرور متصل شود.</p>
+</section>
+</main>
+<script>
+let products=[];
+try{products=JSON.parse(localStorage.getItem("shahbodiProducts")||"[]");}catch(e){products=[];}
+function showProducts(){
+const area=document.getElementById("products");
+area.innerHTML="";
+if(!products.length){area.textContent="هنوز محصولی ثبت نشده است.";return;}
+products.forEach((p,i)=>{
+const item=document.createElement("div");
+item.className="product";
+if(p.image){
+const img=document.createElement("img");
+img.src=p.image;
+item.appendChild(img);
 }
-
-addButton.onclick = function() {
-  const name = nameInput.value.trim();
-  const price = priceInput.value;
-  const category = categoryInput.value;
-  const file = imageInput.files[0];
-
-  if (!name || price === "" || Number(price) < 0) {
-    showMessage("نام و قیمت محصول را وارد کن.");
-    return;
-  }
-
-  if (file && !file.type.startsWith("image/")) {
-    showMessage("فایل انتخاب‌شده تصویر نیست.");
-    return;
-  }
-
-  if (file && file.size > 300000) {
-    showMessage("لطفاً عکس کوچک‌تر از ۳۰۰ کیلوبایت انتخاب کن.");
-    return;
-  }
-
-  function finishSave(imageData) {
-    const newProduct = {
-      name: name,
-      category: category,
-      price: Number(price),
-      image: imageData
-    };
-
-    products.push(newProduct);
-
-    try {
-      localStorage.setItem("shahbodiProducts",JSON.stringify(products));
-      showProducts();
-
-      nameInput.value = "";
-      priceInput.value = "";
-      imageInput.value = "";
-
-      showMessage("محصول با موفقیت ثبت شد.");
-    } catch(error) {
-      products.pop();
-      showMessage("فضای ذخیره کافی نیست. عکس کوچک‌تری انتخاب کن.");
-    }
-  }
-
-  if (file) {
-    const reader = new FileReader();
-
-    reader.onload = function() {
-      finishSave(reader.result);
-    };
-
-    reader.onerror = function() {
-      showMessage("خواندن عکس انجام نشد.");
-    };
-
-    reader.readAsDataURL(file);
-  } else {
-    finishSave("");
-  }
+const info=document.createElement("span");
+info.textContent=p.name+" | "+p.category+" | "+p.price+" تومان";
+item.appendChild(info);
+const del=document.createElement("button");
+del.className="delete";
+del.textContent="حذف";
+del.onclick=()=>{
+products.splice(i,1);
+save();
 };
-
+item.appendChild(del);
+area.appendChild(item);
+});
+}
+function save(){
+localStorage.setItem("shahbodiProducts",JSON.stringify(products));
 showProducts();
-
-})();
+}
+function addProduct(){
+const name=document.getElementById("name").value.trim();
+const price=document.getElementById("price").value;
+const category=document.getElementById("category").value;
+const file=document.getElementById("photo").files[0];
+const message=document.getElementById("message");
+if(!name||price===""){message.textContent="نام و قیمت را وارد کن.";return;}
+function finish(image){
+products.push({name,price,category,image});
+try{
+save();
+document.getElementById("name").value="";
+document.getElementById("price").value="";
+document.getElementById("photo").value="";
+message.textContent="محصول ثبت شد.";
+}catch(e){
+products.pop();
+message.textContent="فضای ذخیره کافی نیست.";
+}
+}
+if(file){
+if(file.size>200000){message.textContent="عکس باید کمتر از ۲۰۰ کیلوبایت باشد.";return;}
+const reader=new FileReader();
+reader.onload=()=>finish(reader.result);
+reader.onerror=()=>message.textContent="خواندن عکس ناموفق بود.";
+reader.readAsDataURL(file);
+}else{finish("");}
+}
+showProducts();
 </script>
-
 </body>
 </html>
