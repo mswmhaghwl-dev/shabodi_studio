@@ -180,5 +180,29 @@ footer p:first-child {
   <img src="images/_32046508569_x.jpg" alt="نمونه برچسب">
 </div>
 </section>
+  <section id="products" style="padding:30px;background:#f7f4eb;color:#174c3d">
+<h2>محصولات جدید Shahbodi Studio</h2>
+<div id="product-list"></div>
+</section>
+
+<script>
+fetch("products.json")
+.then(response => response.json())
+.then(products => {
+ const list = document.getElementById("product-list");
+ products.forEach(p => {
+  const item = document.createElement("div");
+  item.style.cssText="background:white;padding:15px;margin:12px;border-radius:12px";
+  item.innerHTML="<h3></h3><p></p><strong></strong>";
+  item.querySelector("h3").textContent=p.name;
+  item.querySelector("p").textContent=p.category;
+  item.querySelector("strong").textContent=p.price+" تومان";
+  list.appendChild(item);
+ });
+})
+.catch(()=> {
+ document.getElementById("product-list").textContent="به‌زودی محصولات جدید اضافه می‌شوند.";
+});
+</script>
 </body>
 </html>
