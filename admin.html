@@ -1,36 +1,86 @@
-try {
-   saveProducts();
-   showProducts();
-   document.getElementById("name").value = "";
-   document.getElementById("price").value = "";
-   document.getElementById("image").value = "";
-   alert("محصول ثبت شد.");
-  } catch(error) {
-   products.pop();
-   alert("فضای ذخیره عکس کافی نیست. لطفاً عکس کوچک‌تری انتخاب کن.");
-  }
- }
+products.splice(index,1);
+      try {
+        localStorage.setItem("shahbodiProducts",JSON.stringify(products));
+        showProducts();
+        showMessage("محصول حذف شد.");
+      } catch(error) {
+        showMessage("ذخیره تغییرات انجام نشد.");
+      }
+    };
 
- if (imageFile) {
-  if (imageFile.size > 500000) {
-   alert("لطفاً عکسی کوچک‌تر از ۵۰۰ کیلوبایت انتخاب کن.");
-   return;
+    item.appendChild(info);
+    item.appendChild(remove);
+    productsArea.appendChild(item);
+  });
+}
+
+addButton.onclick = function() {
+  const name = nameInput.value.trim();
+  const price = priceInput.value;
+  const category = categoryInput.value;
+  const file = imageInput.files[0];
+
+  if (!name || price === "" || Number(price) < 0) {
+    showMessage("نام و قیمت محصول را وارد کن.");
+    return;
   }
 
-  const reader = new FileReader();
-  reader.onload = function() {
-   saveNewProduct(reader.result);
-  };
-  reader.onerror = function() {
-   alert("خواندن عکس ناموفق بود.");
-  };
-  reader.readAsDataURL(imageFile);
- } else {
-  saveNewProduct("");
- }
-});
+  if (file && !file.type.startsWith("image/")) {
+    showMessage("فایل انتخاب‌شده تصویر نیست.");
+    return;
+  }
+
+  if (file && file.size > 300000) {
+    showMessage("لطفاً عکس کوچک‌تر از ۳۰۰ کیلوبایت انتخاب کن.");
+    return;
+  }
+
+  function finishSave(imageData) {
+    const newProduct = {
+      name: name,
+      category: category,
+      price: Number(price),
+      image: imageData
+    };
+
+    products.push(newProduct);
+
+    try {
+      localStorage.setItem("shahbodiProducts",JSON.stringify(products));
+      showProducts();
+
+      nameInput.value = "";
+      priceInput.value = "";
+      imageInput.value = "";
+
+      showMessage("محصول با موفقیت ثبت شد.");
+    } catch(error) {
+      products.pop();
+      showMessage("فضای ذخیره کافی نیست. عکس کوچک‌تری انتخاب کن.");
+    }
+  }
+
+  if (file) {
+    const reader = new FileReader();
+
+    reader.onload = function() {
+      finishSave(reader.result);
+    };
+
+    reader.onerror = function() {
+      showMessage("خواندن عکس انجام نشد.");
+    };
+
+    reader.readAsDataURL(file);
+  } else {
+    finishSave("");
+  }
+};
 
 showProducts();
+
+})();
 </script>
+
 </body>
 </html>
