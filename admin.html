@@ -112,3 +112,18 @@ function addProduct(){
  const save=(photo)=>{
   products.push({name,category,price,photo});
   localStorage.setItem("shahbodiProducts",JSON.stringify(products));
+  document.getElementById("name").value="";
+  document.getElementById("price").value="";
+  document.getElementById("photo").value="";
+  showProducts();
+  alert("محصول ثبت شد");
+ };
+
+ if(file){
+  const reader=new FileReader();
+  reader.onload=()=>save(reader.result);
+  reader.readAsDataURL(file);
+ }else{
+  save("");
+ }
+}
