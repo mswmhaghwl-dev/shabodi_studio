@@ -1,137 +1,33 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shahbodi Studio | مدیریت</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f7f4eb;color:#263d35;font-family:Tahoma,Arial,sans-serif}
-header{background:#174c3d;color:white;text-align:center;padding:25px}
-header h1{color:#e4c477;margin:0 0 8px}
-main{max-width:850px;margin:25px auto;padding:0 15px}
-.card{background:white;border:1px solid #e8dfc9;border-radius:15px;padding:20px;margin-bottom:18px}
-h2{color:#174c3d;font-size:18px;margin-top:0}
-label{display:block;margin:13px 0 7px;font-size:14px}
-input,select{width:100%;padding:12px;border:1px solid #d9d4c5;border-radius:9px;font:inherit;background:white}
-button{border:0;border-radius:9px;padding:12px 18px;background:#174c3d;color:white;font:inherit;cursor:pointer}
-button:hover{background:#246b55}
-.product{display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee;padding:12px 0}
-.product img{width:70px;height:70px;object-fit:cover;border-radius:8px;background:#eee}
-.info{flex:1;font-size:14px;line-height:1.9}
-.delete{background:#9b4141}
-.note{font-size:12px;color:#777;line-height:1.8}
-</style>
-</head>
-<body>
-<header>
-<h1>Shahbodi Studio</h1>
-<p>پنل مدیریت محصولات</p>
-</header>
-<main>
-<section class="card">
-<h2>ثبت محصول جدید</h2>
-<label for="name">نام محصول</label>
-<input id="name" placeholder="نام محصول">
-
-<label for="category">دسته‌بندی</label>
-<select id="category">
-<option>طراحی لوگو</option>
-<option>طراحی بنر</option>
-<option>چاپ و برچسب</option>
-<option>سایر خدمات</option>
-</select>
-
-<label for="price">قیمت به تومان</label>
-<input id="price" type="number" min="0" placeholder="قیمت">
-
-<button type="button" id="addButton">ثبت محصول</button>
-</section>
-
-<section class="card">
-<h2>فهرست محصولات</h2>
-<div id="products" class="note">هنوز محصولی ثبت نشده است.</div>
-</section>
-
-<section class="card">
-<h2>سفارش‌ها</h2>
-<p class="note">برای مدیریت سفارش‌های واقعی، اتصال به سرور لازم است.</p>
-</section>
-
-<section class="card">
-<h2>مشتریان</h2>
-<p class="note">این بخش پس از راه‌اندازی سیستم امن تکمیل می‌شود.</p>
-</section>
-</main>
-
-<script>
-let products = [];
-
 try {
- products = JSON.parse(localStorage.getItem("shahbodiProducts") || "[]");
- if (!Array.isArray(products)) products = [];
-} catch(error) {
- products = [];
-}
-
-function saveProducts() {
- localStorage.setItem("shahbodiProducts", JSON.stringify(products));
-}
-
-function showProducts() {
- const area = document.getElementById("products");
- area.innerHTML = "";
-
- if (products.length === 0) {
-  area.textContent = "هنوز محصولی ثبت نشده است.";
-  return;
- }
-
- products.forEach(function(product, index) {
-  const item = document.createElement("div");
-  item.className = "product";
-
-  const info = document.createElement("div");
-  info.className = "info";
-  info.textContent = product.name + " | " + product.category + " | " + Number(product.price).toLocaleString("fa-IR") + " تومان";
-
-  const remove = document.createElement("button");
-  remove.className = "delete";
-  remove.textContent = "حذف";
-  remove.addEventListener("click", function() {
-   products.splice(index, 1);
    saveProducts();
    showProducts();
-  });
-
-  item.append(info, remove);
-  area.append(item);
- });
-}
-
-document.getElementById("addButton").addEventListener("click", function() {
- const name = document.getElementById("name").value.trim();
- const category = document.getElementById("category").value;
- const price = document.getElementById("price").value;
-
- if (!name || price === "" || Number(price) < 0) {
-  alert("لطفاً نام و قیمت محصول را وارد کن.");
-  return;
+   document.getElementById("name").value = "";
+   document.getElementById("price").value = "";
+   document.getElementById("image").value = "";
+   alert("محصول ثبت شد.");
+  } catch(error) {
+   products.pop();
+   alert("فضای ذخیره عکس کافی نیست. لطفاً عکس کوچک‌تری انتخاب کن.");
+  }
  }
 
- products.push({
-  name: name,
-  category: category,
-  price: Number(price)
- });
+ if (imageFile) {
+  if (imageFile.size > 500000) {
+   alert("لطفاً عکسی کوچک‌تر از ۵۰۰ کیلوبایت انتخاب کن.");
+   return;
+  }
 
- saveProducts();
- showProducts();
-
- document.getElementById("name").value = "";
- document.getElementById("price").value = "";
-
- alert("محصول ثبت شد.");
+  const reader = new FileReader();
+  reader.onload = function() {
+   saveNewProduct(reader.result);
+  };
+  reader.onerror = function() {
+   alert("خواندن عکس ناموفق بود.");
+  };
+  reader.readAsDataURL(imageFile);
+ } else {
+  saveNewProduct("");
+ }
 });
 
 showProducts();
