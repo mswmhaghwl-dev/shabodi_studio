@@ -109,24 +109,62 @@ footer p:first-child {
 </p>
 <a class="button" href="#contact">ثبت سفارش</a>
 </div>
-
 <section id="services">
-<h2>خدمات ما</h2>
-<div class="services">
-<div class="service">
-<h3>طراحی لوگو</h3>
-<p>خلق هویت بصری اختصاصی برای برند شما</p>
-</div>
-<div class="service">
-<h3>طراحی بنر</h3>
-<p>طراحی بنرهای تبلیغاتی شیک و حرفه‌ای</p>
-</div>
-<div class="service">
-<h3>چاپ و برچسب</h3>
-<p>طراحی و آماده‌سازی طرح‌های چاپی</p>
-</div>
-</div>
+  <h2>ثبت سفارش در Shahbodi Studio</h2>
+
+  <div class="services">
+    <button onclick="showOrder('طراحی لوگو')">ثبت سفارش لوگو</button>
+    <button onclick="showOrder('طراحی بنر')">ثبت سفارش بنر</button>
+    <button onclick="showOrder('چاپ و برچسب')">ثبت سفارش چاپ</button>
+  </div>
+
+  <div id="orderForm" style="display:none; margin-top:25px;">
+    <h2 id="orderTitle"></h2>
+
+    <form onsubmit="sendOrder(event)">
+      <input type="hidden" id="orderType">
+
+      <p>نام شما</p>
+      <input id="customerName" required placeholder="نام و نام خانوادگی">
+
+      <p>شماره تماس یا راه ارتباطی</p>
+      <input id="customerContact" required placeholder="راه ارتباطی">
+
+      <p>توضیحات سفارش</p>
+      <textarea id="orderDescription" required placeholder="توضیحات دلخواه شما"></textarea>
+
+      <button type="submit">ارسال سفارش در اینستاگرام</button>
+    </form>
+  </div>
 </section>
+
+<script>
+function showOrder(type) {
+  document.getElementById("orderForm").style.display = "block";
+  document.getElementById("orderTitle").textContent = type;
+  document.getElementById("orderType").value = type;
+}
+
+function sendOrder(event) {
+  event.preventDefault();
+
+  const name = document.getElementById("customerName").value;
+  const contact = document.getElementById("customerContact").value;
+  const type = document.getElementById("orderType").value;
+  const description = document.getElementById("orderDescription").value;
+
+  const message =
+    "سلام، سفارش جدید دارم 🌿\n" +
+    "نام: " + name + "\n" +
+    "راه ارتباطی: " + contact + "\n" +
+    "نوع سفارش: " + type + "\n" +
+    "توضیحات: " + description;
+
+  const url = "https://ig.me/m/shahbodi_studio?text=" + encodeURIComponent(message);
+  window.open(url, "_blank");
+}
+</script>
+
 
 <section id="contact">
 <h2>شروع یک همکاری زیبا</h2>
